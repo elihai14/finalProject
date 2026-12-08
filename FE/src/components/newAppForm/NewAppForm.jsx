@@ -2,7 +2,8 @@ import classes from "./newAppForm.module.css";
 // ייבוא פונקציות העזר לקבלת פרטי המשתמש, שעות פנויות ויצירת תור חדש
 import { fetchUser, getHoursSelect, handleCreateApp } from "../../../js/mainFunctionView";
 import { useState, useEffect } from "react";
-
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
 // קומפוננטת טופס לקביעת תור חדש
 export default function NewAppForm({ onSuccess, setReloadApps }) {
 // ניהול משתני State עבור רשימת הספרים, השירותים, השעות, והבחירות של המשתמש
@@ -166,7 +167,7 @@ export default function NewAppForm({ onSuccess, setReloadApps }) {
 {/* שדה בחירת תאריך */}
         <div className={classes.form_group}>
           <label htmlFor="dateInput">בחר תאריך</label>
-          <input
+          {/* <input
             type="date"
             id="dateInput"
             className={classes.form_input}
@@ -174,8 +175,24 @@ export default function NewAppForm({ onSuccess, setReloadApps }) {
             onChange={(e) => setSelectedDate(e.target.value)}
             min={today}
             required
+          /> */}
+
+          <DatePicker
+            selected={selectedDate}
+            className={classes.salonDatepicker}
+            onChange={(e) => setSelectedDate(e.target.value)}
+            dateFormat="dd/MM/yyyy"
+            placeholderText="בחר תאריך"
+            minDate={new Date()}
+            calendarClassName={classes.salonCalendar}
+            wrapperClassName={classes.salonDatepickerWrapper}
+            // includeDates={availableDates.map(
+            //   date => new Date(date + "T12:00:00")
+            // )}
           />
         </div>
+        
+      
 
 {/* שדה בחירת שעה */}
         <div className={classes.form_group}>

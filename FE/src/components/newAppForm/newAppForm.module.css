@@ -77,3 +77,91 @@ select.form_input {
   box-shadow: 0 12px 28px rgba(223, 183, 108, 0.3);
   background: linear-gradient(135deg, #e9c47c 0%, #dfb76c 100%);
 }
+
+.salonDatepickerWrapper {
+  width: 100%;
+}
+
+.salonDatepicker {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 16px;
+  background: rgba(130, 170, 235, 0.18);
+  border: 1px solid rgba(180, 205, 255, 0.2);
+  border-radius: 12px;
+  color: white;
+  font-size: 15px;
+  font-family: inherit;
+  text-align: right;
+  outline: none;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.salonDatepicker:focus {
+  border-color: #c9d9ff;
+  background: rgba(130, 170, 235, 0.28);
+}
+
+.salonDatepicker::placeholder {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+/* לוח השנה */
+.salonCalendar {
+  background: #294d91 !important;
+  border: 1px solid rgba(255,255,255,0.15) !important;
+  border-radius: 14px !important;
+  padding: 8px;
+  font-family: inherit;
+  color: white !important;
+  direction: rtl;
+}
+
+/* כותרת */
+.salonCalendar .react-datepicker__header {
+  background: #203f7b;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+  border-radius: 12px 12px 0 0;
+}
+
+.salonCalendar .react-datepicker__current-month,
+.salonCalendar .react-datepicker__day-name {
+  color: white;
+  font-weight: bold;
+}
+
+/* ימים */
+.salonCalendar .react-datepicker__day {
+  color: white;
+  border-radius: 8px;
+  transition: 0.2s;
+}
+
+.salonCalendar .react-datepicker__day:hover {
+  background: rgba(255,255,255,0.2);
+  border-radius: 8px;
+}
+
+/* תאריך נבחר */
+.salonCalendar .react-datepicker__day--selected {
+  background: #f4edcf !important;
+  color: #294d91 !important;
+  font-weight: bold;
+}
+
+/* תאריכים לא זמינים */
+.salonCalendar .react-datepicker__day--disabled {
+  color: rgba(255,255,255,0.25) !important;
+  cursor: not-allowed;
+}
+
+/* היום הנוכחי */
+.salonCalendar .react-datepicker__day--today {
+  border: 1px solid #f4edcf;
+}
+
+/* חיצי מעבר בין חודשים */
+.salonCalendar .react-datepicker__navigation-icon::before {
+  border-color: white;
+}

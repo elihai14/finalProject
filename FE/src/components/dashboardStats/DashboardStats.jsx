@@ -158,7 +158,7 @@ function DashboardStats({ userStatus, user }) {
         {userStatus === "מנהל" && (
           <div className={classes.busy_column}>
             <div className={classes.stat_card}>
-              <h3>לקוחות חוזרים</h3>
+              <h3>לקוחות חוזרים תקופתית</h3>
               <div className={classes.percentage_wrapper}>
                 <span className={classes.number}>{repeatCount}</span>
                 <p>מכלל הלקוחות שביקרו במספרה</p>

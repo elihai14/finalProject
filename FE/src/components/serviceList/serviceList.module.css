@@ -25,30 +25,41 @@
 }
 
 .card {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  /* 3 עמודות קבועות: אזור השם+זמן | מחיר ממורכז | כפתורים */
+  grid-template-columns: 2fr 1fr auto;
   align-items: center;
+  gap: 16px;
   background: #27272a;
   padding: 18px;
   border-radius: 12px;
-  border: 1px solid rgba(255,255,255,0.05);
+  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .serviceHeader {
-  display: flex;
-  align-items: center; /* מיישר את הטקסט לקו אחד */
-  gap: 12px;           /* מרווח קטן בין השם למשך הזמן */
+  display: grid;
+  /* מחלק את האזור הראשון ל-2 תתי-עמודות קבועות: שם השירות (65%) וזמן (35%) */
+  grid-template-columns: 2fr 1fr;
+  align-items: center;
+  gap: 12px;
 }
 
 .info h4 {
   margin: 0;
   font-size: 1.2rem;
+  /* מונע משם ארוך מדי לשבור את העמודה */
+  overflow-wrap: break-word;
 }
 
 .info p {
   margin: 0;
   color: #a1a1aa;
   font-size: 0.9rem;
+}
+
+.center {
+  display: flex;
+  justify-content: center;
 }
 
 .price {
