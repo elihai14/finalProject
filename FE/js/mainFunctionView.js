@@ -825,7 +825,8 @@ export async function handleCancelAppointment(
   id,
   getApps,
   filters,
-  setReloadApps
+  setReloadApps,
+  status
 ) {
   const result = await Swal.fire({
     title: "האם לבטל את התור?",
@@ -838,11 +839,12 @@ export async function handleCancelAppointment(
     background: "#1a1a1a",
     color: "#fff",
   });
+  const isBarber = status==="לקוח"? "false":"true";
 
   if (result.isConfirmed) {
     try {
       const response = await fetch(
-        `http://localhost:5000/appointments/cancel/${id}`,
+        `http://localhost:5000/appointments/cancel/${id}/${isBarber}`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },

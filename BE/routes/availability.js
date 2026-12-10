@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * מודול ניהול זמינות ואילוצי עבודה לספרים 
+ * מודול ניהול זמינות ואילוצי עבודה לספרים
  * ============================================================================
  * תפקיד המודול:
  * מודול זה מנהל את משמרות העבודה, הזמינות והאילוצים של הספרים במערכת.
@@ -15,7 +15,7 @@ const dbSingleton = require("../dbSingleton");
 const db = dbSingleton.getConnection();
 
 /**
- * שליפת ימי העבודה והזמינות הפעילים של ספר מחובר 
+ * שליפת ימי העבודה והזמינות הפעילים של ספר מחובר
  * GET /availability/
  */
 router.get("/", (req, res) => {
@@ -58,7 +58,7 @@ router.get("/", (req, res) => {
     query += " AND date <= ?";
     values.push(endDate);
   }
-  query += " ORDER BY date "
+  query += " ORDER BY date ";
 
   db.query(query, values, (err, results) => {
     if (err) return res.status(500).json({ message: "Internal Error" });
@@ -90,7 +90,7 @@ router.post("/barbers-constraints", (req, res) => {
 });
 
 /**
- * שליפת פרטי ימי ושעות העבודה של ספר בטווח תאריכים 
+ * שליפת פרטי ימי ושעות העבודה של ספר בטווח תאריכים
  * GET /availability/range
  */
 router.get("/range", (req, res) => {
@@ -172,7 +172,7 @@ router.post("/add-constraint", (req, res) => {
         if (err) return res.status(500).json({ message: "Internal Error" });
 
         return res.status(201).json({ message: "האילוץ נוסף בהצלחה" });
-      },
+      }
     );
   });
 });
@@ -181,67 +181,197 @@ router.post("/add-constraint", (req, res) => {
  * ביטול משמרת של ספר וביטול של התורים שנקבעו באותן שעות
  * PUT /availability/remove-constraint/:id
  */
-router.put("/remove-constraint/:id", (req, res) => {
-  if (!req.session || !req.session.user) {
-    return res.status(401).json({ message: "User not logged in" });
-  }
+// router.put("/remove-constraint/:id", (req, res) => {
+//   if (!req.session || !req.session.user) {
+//     return res.status(401).json({ message: "User not logged in" });
+//   }
 
-  const status = req.session.user.status;
-  if (status != "ספר" && status != "מנהל")
-    return res.status(403).json({ message: "Not authorized" });
+//   const status = req.session.user.status;
+//   if (status != "ספר" && status != "מנהל")
+//     return res.status(403).json({ message: "Not authorized" });
 
-  const mail = req.session.user.email;
-  const constraintCode = parseInt(req.params.id, 10);
+//   const mail = req.session.user.email;
+//   const constraintCode = parseInt(req.params.id, 10);
 
-  // שליפת הזמינות המקורית כדי לדעת אילו תורים יש לבטל במקביל
-  const getAvailabilityQuery =
-    "SELECT * FROM availability WHERE constraint_code = ? AND mail_address = ?";
+//   // שליפת הזמינות המקורית כדי לדעת אילו תורים יש לבטל במקביל
+//   const getAvailabilityQuery =
+//     "SELECT * FROM availability WHERE constraint_code = ? AND mail_address = ?";
 
-  db.query(
-    getAvailabilityQuery,
-    [constraintCode, mail],
-    (err, availResults) => {
-      if (err) return res.status(500).json({ message: "Internal Error" });
+//   db.query(
+//     getAvailabilityQuery,
+//     [constraintCode, mail],
+//     (err, availResults) => {
+//       if (err) return res.status(500).json({ message: "Internal Error" });
 
-      if (availResults.length === 0)
-        return res.status(404).json({ message: "הזמינות לא נמצאה" });
+//       if (availResults.length === 0)
+//         return res.status(404).json({ message: "הזמינות לא נמצאה" });
 
-      const targetDate = availResults[0].date;
-      const startTime = availResults[0].start_time;
-      const endTime = availResults[0].end_time;
+//       const targetDate = availResults[0].date;
+//       const startTime = availResults[0].start_time;
+//       const endTime = availResults[0].end_time;
 
-      // עדכון סטטוס הזמינות ל'לא פעיל'
-      const updateQuery =
-        "UPDATE availability SET status = 'לא פעיל' WHERE constraint_code = ? AND mail_address = ?";
+//       // עדכון סטטוס הזמינות ל'לא פעיל'
+//       const updateQuery =
+//         "UPDATE availability SET status = 'לא פעיל' WHERE constraint_code = ? AND mail_address = ?";
 
-      db.query(updateQuery, [constraintCode, mail], (err, updateResults) => {
+//       db.query(updateQuery, [constraintCode, mail], (err, updateResults) => {
+//         if (err) return res.status(500).json({ message: "Internal Error" });
+
+//         // ביטול אוטומטי של כל התורים של הספר שנופלים בחלון הזמן שבוטל
+//         const cancelAppointmentsQuery = `
+//         UPDATE appointments
+//         SET is_cancel = 1
+//         WHERE barber_mail_address = ?
+//           AND appointment_date = ?
+//           AND appointment_time >= ?
+//           AND appointment_time <= ?
+//       `;
+
+//         db.query(
+//           cancelAppointmentsQuery,
+//           [mail, targetDate, startTime, endTime],
+//           (err, cancelResults) => {
+//             if (err) return res.status(500).json({ message: "Internal Error" });
+
+//             return res.status(200).json({
+//               message: "הזמינות בוטלה בהצלחה והתורים התואמים בוטלו",
+//             });
+//           },
+//         );
+//       });
+//     },
+//   );
+// });
+
+  router.put("/remove-constraint/:id", (req, res) => {
+    if (!req.session || !req.session.user) {
+      return res.status(401).json({ message: "User not logged in" });
+    }
+    const {transporter}  = req.app.locals;
+
+    const status = req.session.user.status;
+    if (status != "ספר" && status != "מנהל") {
+      return res.status(403).json({ message: "Not authorized" });
+    }
+
+    const mail = req.session.user.email;
+    const constraintCode = parseInt(req.params.id, 10);
+
+    const getAvailabilityQuery =
+      "SELECT * FROM availability WHERE constraint_code = ? AND mail_address = ?";
+
+    db.query(
+      getAvailabilityQuery,
+      [constraintCode, mail],
+      (err, availResults) => {
         if (err) return res.status(500).json({ message: "Internal Error" });
 
-        // ביטול אוטומטי של כל התורים של הספר שנופלים בחלון הזמן שבוטל
-        const cancelAppointmentsQuery = `
-        UPDATE appointments 
-        SET is_cancel = 1
-        WHERE barber_mail_address = ? 
-          AND appointment_date = ? 
-          AND appointment_time >= ? 
-          AND appointment_time <= ?
-      `;
+        if (availResults.length === 0) {
+          return res.status(404).json({ message: "הזמינות לא נמצאה" });
+        }
 
-        db.query(
-          cancelAppointmentsQuery,
-          [mail, targetDate, startTime, endTime],
-          (err, cancelResults) => {
-            if (err) return res.status(500).json({ message: "Internal Error" });
+        const targetDate = availResults[0].date;
+        const startTime = availResults[0].start_time;
+        const endTime = availResults[0].end_time;
 
-            return res.status(200).json({
-              message: "הזמינות בוטלה בהצלחה והתורים התואמים בוטלו",
-            });
-          },
-        );
-      });
-    },
-  );
-});
+        const updateAvailabilityQuery =
+          "UPDATE availability SET status = 'לא פעיל' WHERE constraint_code = ? AND mail_address = ?";
+
+        db.query(updateAvailabilityQuery, [constraintCode, mail], (err) => {
+          if (err) return res.status(500).json({ message: "Internal Error" });
+
+          // 1. שליפת כל התורים הפעילים שיבוטלו בחלון הזמן
+          const selectAppointmentsQuery = `
+            SELECT *
+            FROM appointments
+            WHERE barber_mail_address = ?
+              AND appointment_date = ?
+              AND appointment_time >= ?
+              AND appointment_time <= ?
+              AND (is_cancel = 0 OR is_cancel IS NULL)
+          `;
+
+          db.query(
+            selectAppointmentsQuery,
+            [mail, targetDate, startTime, endTime],
+            (err, appointmentsToCancel) => {
+              if (err) {
+                return res.status(500).json({ message: "Internal Error" });
+              }
+
+              // 2. ביטול כל התורים התואמים
+              const cancelAppointmentsQuery = `
+                UPDATE appointments
+                SET is_cancel = 1
+                WHERE barber_mail_address = ?
+                  AND appointment_date = ?
+                  AND appointment_time >= ?
+                  AND appointment_time <= ?
+                  AND (is_cancel = 0 OR is_cancel IS NULL)
+              `;
+
+              db.query(
+                cancelAppointmentsQuery,
+                [mail, targetDate, startTime, endTime],
+                async (err) => {
+                  if (err) {
+                    return res.status(500).json({ message: "Internal Error" });
+                  }
+
+                  // 3. שליחת מייל לכל לקוח שהתור שלו בוטל
+                  for (const app of appointmentsToCancel) {
+                    const customerEmail = app.client_mail_address;
+                    if (!customerEmail) continue;
+                    const date = new Date(
+                      app.appointment_date
+                    ).toLocaleDateString("he-IL", {
+                      timeZone: "Asia/Jerusalem",
+                    });
+                    const time = String(app.appointment_time).slice(0, 5);
+
+                    const text = `שלום רב,\nאנו מתנצלים, אך נאלצנו לבטל את התור שלך ל${app.service_name} בתאריך ${date} בשעה ${time} עקב אילוצים בלתי צפויים.\nנשמח לתאם עבורך מועד חדש בהקדם דרך האתר.\n\nתודה על ההבנה :)`;
+
+                    const html = `<div dir="rtl" style="text-align:right;">${text.replace(
+                      /\n/g,
+                      "<br>"
+                    )}</div>`;
+
+                    const mailOptions = {
+                      from: "your-email@gmail.com",
+                      to: app.client_mail_address,
+                      subject: "הודעה על ביטול תור !",
+                      text,
+                      html
+                    };
+
+                    // שליחת המייל באמצעות Nodemailer
+                    try {
+                      await transporter.sendMail(mailOptions);
+                      console.log("ההודעה על ביטול התור נשלחה בהצלחה");
+                      return res
+                        .status(200)
+                        .json({ message: "הודעת הביטול נשלחה בהצלחה !" });
+                    } catch (mailErr) {
+                      console.error("Mail Error:", mailErr);
+                      return res
+                        .status(500)
+                        .json({ message: "שגיאה בשליחת המייל" });
+                    }
+                  }
+
+                  return res.status(200).json({
+                    message:
+                      "הזמינות בוטלה בהצלחה, התורים התואמים בוטלו ונשלחו מיילים ללקוחות",
+                    canceledCount: appointmentsToCancel.length,
+                  });
+                }
+              );
+            }
+          );
+        });
+      }
+    );
+  });
 
 /**
  * שליפת שעות הפעילות של המספרה ממוינות לפי ימי השבוע

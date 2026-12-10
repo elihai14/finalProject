@@ -144,17 +144,69 @@ router.post("/existing-apps", (req, res) => {
  * ביטול תור לפי מזהה ייחודי (Soft Delete - מעדכן is_cancel ל-1)
  * PUT /appointments/cancel/:id
  */
-router.put("/cancel/:id", (req, res) => {
-  const appId = req.params.id;
-  const query = "UPDATE appointments SET is_cancel=1 WHERE appointment_id = ?";
-  db.query(query, [appId], (err, result) => {
-    if (err) return res.status(500).json({ message: "Internal server error" });
-    if (result.affectedRows === 0)
-      return res.status(404).json("appointment not found");
-    return res.status(200).json({ message: "appointment deleted successfuly" });
+router.put("/cancel/:id/:isBarber", (req, res) => {
+  const { id, isBarber } = req.params;
+  const appId = parseInt(id, 10);
+  const canceledByBarber = isBarber === "true";
+  const { transporter } = req.app.locals;
+
+  const getQuery = "SELECT * FROM appointments WHERE appointment_id = ?";
+
+  db.query(getQuery, [appId], (err, results) => {
+    if (err) {
+      return res.status(500).json({ message: "Internal Server Error" });
+    }
+
+    if (results.length === 0) {
+      return res.status(404).json({ message: "תור לא קיים" });
+    }
+
+    const app = results[0];
+    const date = new Date(app.appointment_date).toLocaleDateString("he-IL", {
+      timeZone: "Asia/Jerusalem",
+    });
+    const time = String(app.appointment_time).slice(0, 5);
+
+    const text = canceledByBarber
+      ? `שלום רב,\nנאלצנו לבטל את התור שלך ל${app.service_name} בתאריך ${date} בשעה ${time}.\nתודה על ההבנה :)`
+      : `שלום רב,\nהתור שלך ל${app.service_name} בתאריך ${date} בשעה ${time} בוטל לבקשתך.\nתודה :)`;
+
+    const html = `<div dir="rtl" style="text-align:right;">${text.replace(
+      /\n/g,
+      "<br>"
+    )}</div>`;
+
+    const updateQuery =
+      "UPDATE appointments SET is_cancel = 1 WHERE appointment_id = ?";
+
+    db.query(updateQuery, [appId], async (updateErr, updateResult) => {
+      if (updateErr) {
+        return res.status(500).json({ message: "Internal server error" });
+      }
+
+      if (updateResult.affectedRows === 0) {
+        return res.status(404).json({ message: "appointment not found" });
+      }
+
+      const mailOptions = {
+        from: "your-email@gmail.com",
+        to: app.client_mail_address,
+        subject: "הודעה על ביטול תור !",
+        text,
+        html,
+      };
+
+      try {
+        await transporter.sendMail(mailOptions);
+        console.log("ההודעה על ביטול התור נשלחה בהצלחה");
+        return res.status(200).json({ message: "הודעת הביטול נשלחה בהצלחה !" });
+      } catch (mailErr) {
+        console.error("Mail Error:", mailErr);
+        return res.status(500).json({ message: "שגיאה בשליחת המייל" });
+      }
+    });
   });
 });
-
 /**
  * דוח אנליטיקה: כמות לקוחות סך הכל וסך הכנסות בטווח תאריכים
  * POST /appointments/analytics

@@ -114,7 +114,8 @@ export default function AppList({ refresh, setReloadApps, reloadApps }) {
                   app.appointment_id,
                   getApps,
                   filters,
-                  setReloadApps
+                  setReloadApps,
+                  user.status
                 )
               }
             />
